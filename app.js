@@ -96,7 +96,7 @@ const FAQ=[
  ['Do you deliver to me?',`We deliver within ${C.deliveryRadiusKm} km. In your order, tap "Check if we deliver to you" and your phone tells us how far you are.`],
  ['Where and when can I collect?',PLACES.map(pl=>`${pl.address}: ${slotText(pl).join(' and ')}.`).join(' ')+` We keep your order for ${C.holdDays} days after the time you choose. After that it's cancelled.`]];
 if(C.wholesale)FAQ.push(['Can I buy in bulk to resell?','Yes. Tap "Ask for wholesale prices" and tell us how many pairs you need.']);
-$('faqList').innerHTML=FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+/* FAQ is written in index.html so search engines and AI tools can read it without JavaScript. */
 
 /* ---------- filters + grid ---------- */
 const catLabel={light:'Light',thick:'Thick & warm',kids:'Kids'};
