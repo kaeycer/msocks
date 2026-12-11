@@ -5,7 +5,7 @@
 window.MSOCKS = {
   // WhatsApp number that receives orders: country code 27, no 0, no spaces.
   // Example: 072 123 4567  ->  "27721234567"
-  whatsapp: "27000000000",
+  whatsapp: "27657767877",
 
   // Delivery centre point. Use a PUBLIC spot near the house (a school, church
   // or shop), not the house itself: anyone can read this file.
