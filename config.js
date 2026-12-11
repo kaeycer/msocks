@@ -33,12 +33,19 @@ window.MSOCKS = {
 
   // Products. price in rand. stock = pairs available (0 = sold out).
   // colour = the sock drawing colour until real photos are added.
+  // style = drawing: ankle, noshow, crew, kids, thick, work.  cat = filter chip: light, thick, kids
   products: [
-    { id: "ankle-light",  name: "Ankle socks",        note: "Light and short. Everyday wear.",           price: 10, group: "light", stock: 40, colour: "#141210", tag: "Best seller" },
-    { id: "noshow-light", name: "No-show socks",      note: "Hidden in sneakers and school shoes.",       price: 10, group: "light", stock: 25, colour: "#FFF6E8" },
-    { id: "crew-light",   name: "Crew socks",         note: "Light, mid-calf. Plain colours.",            price: 10, group: "light", stock: 18, colour: "#7a8691" },
-    { id: "kids-light",   name: "Kids socks",         note: "Soft, bright colours for little feet.",      price: 10, group: "light", stock: 3,  colour: "#3b82c4" },
-    { id: "thick-crew",   name: "Thick crew socks",   note: "Warm and cushioned. Lasts longer.",          price: 15, group: "thick", stock: 20, colour: "#5b4636", tag: "Warm" },
-    { id: "thick-work",   name: "Thick work socks",   note: "Extra padding for boots and long days.",     price: 15, group: "thick", stock: 0,  colour: "#2f3b2f" }
+    { id: "ankle-light",  name: "Ankle socks",      note: "Light and short. Everyday wear.",         price: 10, group: "light", cat: "light", style: "ankle",  stock: 40, colour: "#141210", tag: "Best seller" },
+    { id: "noshow-light", name: "No-show socks",    note: "Hidden in sneakers and school shoes.",     price: 10, group: "light", cat: "light", style: "noshow", stock: 25, colour: "#FFF6E8" },
+    { id: "crew-light",   name: "Crew socks",       note: "Light, mid-calf. Plain colours.",          price: 10, group: "light", cat: "light", style: "crew",   stock: 18, colour: "#8a959e" },
+    { id: "kids-light",   name: "Kids socks",       note: "Soft, bright colours for little feet.",    price: 10, group: "light", cat: "kids",  style: "kids",   stock: 3,  colour: "#3b82c4" },
+    { id: "thick-crew",   name: "Thick crew socks", note: "Warm and cushioned. Lasts longer.",        price: 15, group: "thick", cat: "thick", style: "thick",  stock: 20, colour: "#6b5241", tag: "Warm" },
+    { id: "thick-work",   name: "Thick work socks", note: "Extra padding for boots and long days.",   price: 15, group: "thick", cat: "thick", style: "work",   stock: 0,  colour: "#3c4a3c" }
+  ],
+
+  // Ready-made packs: one tap adds all these pairs. Price is worked out with the deal.
+  packs: [
+    { name: "School week",  note: "A pair for every school day, plus a spare", items: { "noshow-light": 3, "ankle-light": 3 } },
+    { name: "Family pack",  note: "Something for everyone",       items: { "ankle-light": 3, "kids-light": 3, "thick-crew": 2 } }
   ]
 };
