@@ -82,7 +82,7 @@ section{padding-top:44px}
 .pack .pp b{font-family:var(--disp);font-weight:400;font-size:38px;line-height:1;color:var(--o);display:block}
 .pack .pp s{color:#a99e8d;font-size:14px}
 .pack .btn{grid-column:1/-1;margin-top:8px}
-.ways{display:grid;gap:12px}
+.ways{display:grid;gap:12px}.way address{font-style:normal;font-weight:800;color:var(--k);font-size:14.5px;display:block;margin-top:4px}
 .way{background:var(--paper);border:2px solid var(--k);border-radius:var(--r);padding:18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .way svg{width:84px;height:84px}
 .way h3{margin:0 0 4px;font-size:19px}.way p{margin:0;font-size:14.5px;color:var(--muted)}
@@ -136,7 +136,7 @@ textarea.t{min-height:72px}
 .empty{padding:30px 0;text-align:center;color:var(--muted)}
 @media(min-width:720px){
  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .packs{grid-template-columns:repeat(3,1fr)}.ways{grid-template-columns:1fr 1fr}
+ .packs{grid-template-columns:repeat(2,1fr)}.ways{grid-template-columns:repeat(3,1fr)}.way{grid-template-columns:1fr}
  .hero .wrap{grid-template-columns:1.2fr .8fr;align-items:center;padding-top:56px;padding-bottom:60px}
  .heroart{display:block}
  .sticker{right:42%;top:40px;width:140px;height:140px}.sticker b{font-size:50px}
@@ -159,7 +159,7 @@ textarea.t{min-height:72px}
       <a class="btn alt" id="waTop" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></svg>WhatsApp us</a>
     </div>
   </div>
-  <div class="sticker" aria-hidden="true"><div><b id="stkQty">3 for</b><b id="stkPrice">R25</b><small>light pairs</small></div></div>
+  <div class="sticker" aria-hidden="true"><div><b id="stkQty">3 for</b><b id="stkPrice">R25</b><small id="stkSub">light pairs</small></div></div>
   <div class="heroart" aria-hidden="true" id="heroArt"></div>
 </div></div>
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
@@ -181,19 +181,10 @@ textarea.t{min-height:72px}
   <section id="get">
     <div class="stripes" aria-hidden="true"><i></i><i></i></div>
     <div class="head"><h2 class="disp">Get your socks</h2></div>
-    <div class="ways">
-      <div class="way">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#FFF6E8" stroke="#141210" stroke-width="3" stroke-dasharray="6 6"/><circle cx="50" cy="50" r="28" fill="#FF6B1A" opacity=".25"/><path d="M50 30c-7 0-12 5-12 12 0 9 12 22 12 22s12-13 12-22c0-7-5-12-12-12Z" fill="#141210"/><circle cx="50" cy="42" r="4.5" fill="#FF6B1A"/></svg>
-        <div><h3>Delivered to your door</h3><p id="wayDel"></p></div>
-      </div>
-      <div class="way">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="30" width="84" height="58" rx="6" fill="#FFF6E8" stroke="#141210" stroke-width="3"/><path d="M4 34 50 10l46 24" fill="none" stroke="#141210" stroke-width="3" stroke-linejoin="round"/><rect x="38" y="58" width="24" height="30" fill="#FF6B1A" stroke="#141210" stroke-width="3"/><rect x="16" y="42" width="16" height="12" fill="#141210"/><rect x="68" y="42" width="16" height="12" fill="#141210"/></svg>
-        <div><h3>Pickup at Soshanguve Mall</h3><p id="wayPick"></p><div class="slots" id="slotChips"></div></div>
-      </div>
-    </div>
+    <div class="ways" id="ways"></div>
   </section>
 
-  <section>
+  <section id="wholesaleSec">
     <div class="whole">
       <h2 class="disp">Selling socks too?</h2>
       <p>Spaza shops, stalls and schools: buy in bulk at wholesale prices. Tell us what you need and how many pairs.</p>
@@ -230,10 +221,7 @@ textarea.t{min-height:72px}
     <div id="checkout">
       <fieldset>
         <legend>How do you want your socks?</legend>
-        <div class="opts">
-          <label class="opt"><input type="radio" name="how" value="delivery"><div><b>Delivery</b><span id="delInfo"></span></div></label>
-          <label class="opt"><input type="radio" name="how" value="pickup"><div><b>Pickup at Soshanguve Mall</b><span id="pickInfo"></span></div></label>
-        </div>
+        <div class="opts" id="howOpts"></div>
         <p class="err" id="eHow"></p>
       </fieldset>
       <div id="delBox" hidden>
@@ -244,6 +232,7 @@ textarea.t{min-height:72px}
         <p class="err" id="eAddr"></p>
       </div>
       <div id="pickBox" hidden>
+        <p class="msg info" id="pickAddr"></p>
         <label class="f">Choose a pickup time
           <select class="t" id="slot"></select></label>
         <p class="fine" id="holdNote"></p>
@@ -258,142 +247,6 @@ textarea.t{min-height:72px}
 </div>
 
 <script src="/config.js"></script>
-<script>
-(function(){
-const C=window.MSOCKS, P=C.products, $=id=>document.getElementById(id);
-const R=n=>'R'+(n%1?n.toFixed(2):n);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const wa=t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t);
-const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-let cart={}, how=null, located=null, filter='all';
-try{cart=JSON.parse(localStorage.getItem('msocks-cart')||'{}')}catch(e){cart={}}
-const save=()=>{try{localStorage.setItem('msocks-cart',JSON.stringify(cart))}catch(e){}};
-const byId=id=>P.find(p=>p.id===id);
-for(const id in cart){const p=byId(id);if(!p||p.stock<=0)delete cart[id];else cart[id]=Math.min(cart[id],p.stock)}
-
-const DARK=c=>{const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000<150};
-function sock(p){const col=p.colour,a=DARK(col)?'#FF6B1A':'#141210',st=p.style||'crew';
- const top={crew:0,thick:0,work:0,kids:30,ankle:96,noshow:150}[st]??0;
- const leg=`M45 ${top}H135V160L190 196Q218 222 196 252Q176 278 136 266L52 236Q22 224 30 190L45 160Z`;
- let extra='';
- if(st!=='noshow')extra+=`<rect x="48" y="${top+14}" width="84" height="10" rx="2" fill="${a}"/><rect x="48" y="${top+32}" width="84" height="10" rx="2" fill="${a}"/>`;
- else extra+=`<path d="M45 150Q90 172 135 150" fill="none" stroke="${a}" stroke-width="7"/>`;
- if(st==='thick'||st==='work')for(let x=62;x<=120;x+=14)extra+=`<path d="M${x} ${top+52}V150" stroke="${a}" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>`;
- if(st==='kids')[[70,90],[108,112],[78,140],[115,170],[150,224]].forEach(([x,y])=>extra+=`<circle cx="${x}" cy="${y}" r="7" fill="${a}"/>`);
- const heel=st==='work'?`<path d="M30 190Q22 224 52 236L70 242Q58 205 74 170Z" fill="${a}"/>`:'';
- return `<svg viewBox="0 0 220 285" aria-hidden="true"><g transform="translate(4 4)"><path d="${leg}" fill="${col}" stroke="#141210" stroke-width="6" stroke-linejoin="round"/>${extra}${heel}<path d="M150 252Q176 262 196 252Q214 230 196 206Z" fill="${a}" stroke="#141210" stroke-width="4"/></g></svg>`}
-
-function priceOf(c){let lines=[],full=0,dealN=0,dealUnit=0;
- for(const id in c){const p=byId(id);if(!p||!c[id])continue;lines.push({p,q:c[id]});full+=p.price*c[id];if(p.group===C.deal.group){dealN+=c[id];dealUnit=p.price}}
- const sets=Math.floor(dealN/C.deal.qty),dealSave=Math.max(0,sets*(C.deal.qty*dealUnit-C.deal.price));
- return {lines,full,sub:full-dealSave,dealSave,dealN,sets,pairs:lines.reduce((s,l)=>s+l.q,0),dealUnit}}
-const price=()=>priceOf(cart);
-const fee=sub=>how==='delivery'?(sub>=C.freeDeliveryFrom?0:C.deliveryFee):0;
-
-$('stkQty').textContent=C.deal.qty+' for';$('stkPrice').textContent='R'+C.deal.price;
-const tickItems=[`${C.deal.qty} light pairs for R${C.deal.price}`,'R10 a pair',`Delivery within ${C.deliveryRadiusKm} km`,'Pickup at Soshanguve Mall','Order on WhatsApp','Wholesale welcome'];
-$('tick').innerHTML=tickItems.map(t=>`<span><i>●</i> ${t}</span>`).join('').repeat(2);
-$('heroArt').innerHTML=`<div style="display:flex;gap:6%;justify-content:center;transform:rotate(-6deg)">${['ankle-light','thick-crew','noshow-light'].map(byId).filter(Boolean).map((p,i)=>`<div style="width:30%;transform:translateY(${i===1?-24:0}px)">${sock(p)}</div>`).join('')}</div>`;
-$('waTop').href=wa('Hi MSocks, I would like to order socks.');
-$('wholesaleBtn').href=wa('Hi MSocks, I would like wholesale prices. I need about ___ pairs of: ___');
-$('shareBtn').href='https://wa.me/?text='+encodeURIComponent(`Socks from R10 a pair, ${C.deal.qty} for R${C.deal.price} at MSocks. Order here: `+location.origin);
-const slotTxt=C.pickupSlots.map(s=>`${DAYS[s.day]} ${s.from} to ${s.to}`);
-$('wayDel').textContent=`Within ${C.deliveryRadiusKm} km of us, we bring your socks to you. ${R(C.deliveryFee)}, or free on orders of ${R(C.freeDeliveryFrom)} and more.`;
-$('wayPick').textContent=`Further away? Collect for free at ${C.pickupPlace}. We keep your order for ${C.holdDays} days.`;
-$('slotChips').innerHTML=slotTxt.map(t=>`<span>${t}</span>`).join('');
-$('delInfo').textContent=`Within ${C.deliveryRadiusKm} km. ${R(C.deliveryFee)}, free from ${R(C.freeDeliveryFrom)}.`;
-$('pickInfo').textContent=slotTxt.join(' · ')+'. Free.';
-$('footPay').textContent=C.payment;$('payNote').textContent=C.payment+' WhatsApp opens with your order written out. Just press send.';
-const FAQ=[
- [`How does the ${C.deal.qty} for R${C.deal.price} deal work?`,`Any ${C.deal.qty} light pairs, mixed however you like, cost R${C.deal.price}. Your order adds the deal by itself, so you always get the best price.`],
- ['How do I pay?',C.payment],
- ['Do you deliver to me?',`We deliver within ${C.deliveryRadiusKm} km. In your order, tap "Check if we deliver to you" and your phone tells us how far you are.`],
- ['When can I collect at the mall?',`${slotTxt.join(' and ')}, at ${C.pickupPlace}. We keep your order for ${C.holdDays} days after the time you choose. After that it's cancelled.`],
- ['Can I buy in bulk to resell?','Yes. Tap "Ask for wholesale prices" and tell us how many pairs you need.']];
-$('faqList').innerHTML=FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-
-const CATS=[['all','All socks'],['light',`Light · ${C.deal.qty} for R${C.deal.price}`],['thick','Thick & warm'],['kids','Kids']].filter(([k])=>k==='all'||P.some(p=>p.cat===k));
-$('chips').innerHTML=CATS.map(([k,l])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${k===filter}">${esc(l)}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;$('chips').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===filter));renderGrid()};
-function renderGrid(){
- const list=P.filter(p=>filter==='all'||p.cat===filter||(filter==='light'&&p.group===C.deal.group));
- $('grid').innerHTML=list.map(p=>{const q=cart[p.id]||0,out=p.stock<=0;
-  const st=out?'<span class="stock out">Sold out</span>':p.stock<=5?`<span class="stock low">Only ${p.stock} left</span>`:'<span class="stock in">In stock</span>';
-  const ctl=out?'<button class="add" type="button" disabled>Sold out</button>':q?`<div class="qty"><button type="button" data-dec="${p.id}" aria-label="One less ${esc(p.name)}">−</button><output aria-label="${q} in your order">${q}</output><button type="button" data-inc="${p.id}" aria-label="One more ${esc(p.name)}" ${q>=p.stock?'disabled':''}>+</button></div>`:`<button class="add" type="button" data-inc="${p.id}">Add to order</button>`;
-  return `<article class="card${out?' out':''}">${p.tag&&!out?`<span class="tag">${esc(p.tag)}</span>`:''}<div class="pic" style="background-color:${DARK(p.colour)?'#fff6e8':'#ead9bb'}">${sock(p)}</div><div class="body"><h3>${esc(p.name)}</h3>${p.group===C.deal.group&&!out?`<span class="dealtag">${C.deal.qty} for R${C.deal.price}</span>`:''}<p class="note">${esc(p.note)}</p><div class="row"><span class="price">${R(p.price)} <small>a pair</small></span>${st}</div>${ctl}</div></article>`}).join('')||'<p class="empty">Nothing here right now.</p>'}
-
-const packAvail=pk=>Object.entries(pk.items).every(([id,n])=>{const p=byId(id);return p&&p.stock-(cart[id]||0)>=n});
-function renderPacks(){
- const packs=(C.packs||[]).map((pk,i)=>({pk,i})).filter(({pk})=>Object.keys(pk.items).every(id=>byId(id)));
- $('packs').hidden=!packs.length;
- $('packList').innerHTML=packs.map(({pk,i})=>{const t=priceOf(pk.items),ok=packAvail(pk);
-  return `<article class="pack"><div><h3>${esc(pk.name)}</h3><p>${esc(pk.note)}</p><p>${t.lines.map(l=>`${l.q} ${esc(l.p.name.toLowerCase())}`).join(' + ')}</p></div><div class="pp"><b>${R(t.sub)}</b>${t.dealSave?`<s>${R(t.full)}</s>`:''}</div><button class="btn o" type="button" data-pack="${i}" ${ok?'':'disabled'}>${ok?`Add ${t.pairs} pairs to order`:'Not enough stock'}</button></article>`}).join('')}
-$('packList').onclick=e=>{const b=e.target.closest('[data-pack]');if(!b||b.disabled)return;const pk=C.packs[+b.dataset.pack];if(!packAvail(pk))return;
- for(const [id,n] of Object.entries(pk.items))cart[id]=(cart[id]||0)+n;save();renderAll(true)};
-
-function change(id,d){const p=byId(id);if(!p)return;const n=Math.max(0,Math.min(p.stock,(cart[id]||0)+d));if(n)cart[id]=n;else delete cart[id];save();renderAll(d>0)}
-document.addEventListener('click',e=>{const i=e.target.closest('[data-inc]'),d=e.target.closest('[data-dec]');if(i&&!i.disabled)change(i.dataset.inc,1);if(d)change(d.dataset.dec,-1)});
-function renderBar(bump){const t=price(),c=$('count');c.textContent=t.pairs;
- if(bump){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
- $('bar').classList.toggle('show',t.pairs>0);
- const rem=t.dealN%C.deal.qty;
- $('barSum').innerHTML=`${t.pairs} pair${t.pairs===1?'':'s'} · ${R(t.sub)}<small>${rem?`Add ${C.deal.qty-rem} light for the deal`:t.dealSave?`You're saving ${R(t.dealSave)}`:'Ready to order'}</small>`}
-function renderCart(){const t=price();
- if(!t.pairs){$('lines').innerHTML='<p class="empty">Your order is empty. Add some socks first.</p>';$('nudge').innerHTML='';$('totals').innerHTML='';$('checkout').hidden=true;return}
- $('checkout').hidden=false;
- $('lines').innerHTML=t.lines.map(({p,q})=>`<div class="line"><div class="n">${esc(p.name)}<small>${R(p.price)} a pair</small></div><div class="mini"><button type="button" data-dec="${p.id}" aria-label="One less ${esc(p.name)}">−</button><b>${q}</b><button type="button" data-inc="${p.id}" aria-label="One more ${esc(p.name)}" ${q>=p.stock?'disabled':''}>+</button></div></div>`).join('');
- const rem=t.dealN%C.deal.qty,need=C.deal.qty-rem;let nud='';
- if(t.dealN&&rem){const extra=C.deal.price-rem*t.dealUnit;const pick=P.find(p=>p.group===C.deal.group&&p.stock>(cart[p.id]||0));
-  if(pick&&extra>0)nud=`Add ${need} more light pair${need>1?'s':''} for only ${R(extra)} more and get ${C.deal.qty} for R${C.deal.price}.<br><button class="btn" type="button" data-inc="${pick.id}">+ Add ${esc(pick.name)}</button>`}
- else if(how==='delivery'&&t.sub<C.freeDeliveryFrom)nud=`Add ${R(C.freeDeliveryFrom-t.sub)} more and your delivery is free.`;
- $('nudge').innerHTML=nud?`<div class="nudge">${nud}</div>`:'';
- const f=fee(t.sub);
- $('totals').innerHTML=`<div><span>Socks (${t.pairs} pairs)</span><span>${R(t.full)}</span></div>${t.dealSave?`<div class="save"><span>${C.deal.qty} for R${C.deal.price} deal ×${t.sets}</span><span>−${R(t.dealSave)}</span></div>`:''}${how==='delivery'?`<div><span>Delivery</span><span>${f?R(f):'Free'}</span></div>`:''}<div class="grand"><span>Total</span><span>${R(t.sub+f)}</span></div>`}
-function renderAll(bump){renderGrid();renderPacks();renderBar(bump);renderCart()}
-
-let lastFocus=null;
-function openCart(){lastFocus=document.activeElement;$('drawer').classList.add('open');document.body.style.overflow='hidden';renderCart();$('closeCart').focus()}
-function closeCart(){$('drawer').classList.remove('open');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()}
-$('openCart').onclick=openCart;$('barBtn').onclick=openCart;$('closeCart').onclick=closeCart;$('shade').onclick=closeCart;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))closeCart()});
-
-document.querySelectorAll('input[name=how]').forEach(r=>r.onchange=()=>{how=r.value;$('delBox').hidden=how!=='delivery';$('pickBox').hidden=how!=='pickup';$('eHow').textContent='';renderCart()});
-function km(a,b){const E=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*E*Math.asin(Math.sqrt(h))}
-$('locBtn').onclick=()=>{const m=$('locMsg');
- if(!navigator.geolocation){m.innerHTML='<p class="msg info">Your phone can\'t share its location here. Type your address below and we\'ll confirm on WhatsApp.</p>';return}
- m.innerHTML='<p class="msg info">Checking your location…</p>';
- navigator.geolocation.getCurrentPosition(pos=>{const me={lat:pos.coords.latitude,lng:pos.coords.longitude},d=km(C.home,me);located={...me,d};
-  if(d<=C.deliveryRadiusKm)m.innerHTML=`<p class="msg good">Good news: you're about ${d.toFixed(1)} km away. We deliver to you.</p>`;
-  else{m.innerHTML=`<p class="msg bad">You're about ${d.toFixed(1)} km away, past our ${C.deliveryRadiusKm} km delivery area. We've switched you to free pickup at Soshanguve Mall.</p>`;document.querySelector('input[value=pickup]').click()}
- },()=>{m.innerHTML='<p class="msg info">We couldn\'t get your location. Type your address below and we\'ll confirm on WhatsApp whether we can deliver.</p>'},{enableHighAccuracy:true,timeout:10000})};
-function slots(){const out=[],now=new Date();
- for(let i=0;i<8;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
-  for(const s of C.pickupSlots){if(d.getDay()!==s.day)continue;const [h,mi]=s.to.split(':').map(Number);const end=new Date(d);end.setHours(h,mi,0,0);if(end>now)out.push({d,s})}}
- return out.sort((a,b)=>a.d-b.d)}
-const fmt=d=>d.toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long'});
-const SL=slots();
-$('slot').innerHTML=SL.length?SL.map((x,i)=>`<option value="${i}">${fmt(x.d)}, ${x.s.from} to ${x.s.to}</option>`).join(''):'<option value="">No pickup times this week. Message us.</option>';
-const holdUntil=x=>{const e=new Date(x.d);e.setDate(e.getDate()+C.holdDays);return e};
-const holdText=()=>{const x=SL[$('slot').value];return x?`We keep your socks for ${C.holdDays} days. If they're not collected by ${fmt(holdUntil(x))}, the order is cancelled.`:''};
-$('slot').onchange=()=>$('holdNote').textContent=holdText();$('holdNote').textContent=holdText();
-
-$('sendBtn').onclick=()=>{const t=price();let ok=true,first=null;const fail=(id,msg,el)=>{$(id).textContent=msg;ok=false;first=first||el};
- ['eName','eHow','eAddr'].forEach(i=>$(i).textContent='');
- const name=$('name').value.trim();if(!name)fail('eName','Please add your name.',$('name'));
- if(!how)fail('eHow','Choose delivery or pickup.',document.querySelector('input[name=how]'));
- const addr=$('addr').value.trim();
- if(how==='delivery'){if(!addr)fail('eAddr','Please add your address so we can find you.',$('addr'));if(located&&located.d>C.deliveryRadiusKm)fail('eHow','You\'re outside our delivery area. Please choose pickup.',null)}
- if(how==='pickup'&&!SL[$('slot').value])fail('eHow','No pickup times this week. Message us on WhatsApp.',null);
- if(!ok){if(first)first.focus();return}
- const ref='MS-'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),f=fee(t.sub);
- let m=`*New MSocks order* (${ref})\nName: ${name}\n\n*Socks*\n`+t.lines.map(({p,q})=>`• ${q} × ${p.name} (${R(p.price)})`).join('\n');
- if(t.dealSave)m+=`\n${C.deal.qty} for R${C.deal.price} deal: −${R(t.dealSave)}`;
- if(how==='delivery'){m+=`\nDelivery: ${f?R(f):'Free'}\n\n*Deliver to*\n${addr}`;if(located)m+=`\nLocation: https://maps.google.com/?q=${located.lat.toFixed(5)},${located.lng.toFixed(5)} (about ${located.d.toFixed(1)} km)`}
- else{const x=SL[$('slot').value];m+=`\n\n*Pickup*\n${C.pickupPlace}\n${fmt(x.d)}, ${x.s.from} to ${x.s.to}\nCollect by ${fmt(holdUntil(x))} or the order is cancelled.`}
- m+=`\n\n*Total: ${R(t.sub+f)}*\n${C.payment}`;
- window.location.href=wa(m)};
-renderAll(false);
-})();
-</script>
+<script src="/app.js"></script>
 </body>
 </html>
