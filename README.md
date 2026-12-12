@@ -9,6 +9,8 @@ The page the MSocks poster QR code opens. Customers choose socks, pick delivery
 3. Copy the link and paste it into `sheetCsvUrl` in `config.js` (one time only).
 From then on, change stock and prices in the sheet. The site reads it on every visit
 (Google refreshes the published copy within about 5 minutes).
+Sizes (optional `sizes` column): `S, M, L` shares the stock number; `S:5, M:10, L:0` sets stock per size.
+Packs that include a sock with sizes are hidden, since a pack can't ask for a size.
 If the sheet can't be read, the site falls back to the products in `config.js`.
 
 ## Other settings

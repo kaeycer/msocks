@@ -1,7 +1,7 @@
-id,name,note,price,group,category,style,stock,colour,tag
-ankle-light,Ankle socks,Light and short. Everyday wear.,10,light,light,ankle,40,#141210,Best seller
-noshow-light,No-show socks,Hidden in sneakers and school shoes.,10,light,light,noshow,25,#FFF6E8,
-crew-light,Crew socks,"Light, mid-calf. Plain colours.",10,light,light,crew,18,#8a959e,
-kids-light,Kids socks,Soft bright colours for little feet.,10,light,kids,kids,3,#3b82c4,
-thick-crew,Thick crew socks,Warm and cushioned. Lasts longer.,15,thick,thick,thick,20,#6b5241,Warm
-thick-work,Thick work socks,Extra padding for boots and long days.,15,thick,thick,work,0,#3c4a3c,
+id,name,note,price,group,category,style,stock,colour,tag,sizes
+ankle-light,Ankle socks,Light and short. Everyday wear.,10,light,light,ankle,40,#141210,Best seller,
+noshow-light,No-show socks,Hidden in sneakers and school shoes.,10,light,light,noshow,25,#FFF6E8,,
+crew-light,Crew socks,"Light, mid-calf. Plain colours.",10,light,light,crew,18,#8a959e,,
+kids-light,Kids socks,Soft bright colours for little feet.,10,light,kids,kids,3,#3b82c4,,"3-4 yrs:2, 5-6 yrs:3, 7-8 yrs:4"
+thick-crew,Thick crew socks,Warm and cushioned. Lasts longer.,15,thick,thick,thick,20,#6b5241,Warm,
+thick-work,Thick work socks,Extra padding for boots and long days.,15,thick,thick,work,0,#3c4a3c,,

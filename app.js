@@ -26,7 +26,7 @@ async function loadSheet(){
   const rows=parseCSV(await res.text());const head=rows.shift().map(h=>h.trim().toLowerCase());
   const col=k=>head.indexOf(k);
   const list=rows.map(r=>{const g=k=>(col(k)>=0?(r[col(k)]||'').trim():'');
-   return {id:g('id'),name:g('name'),note:g('note'),price:Number(g('price')),group:g('group').toLowerCase(),cat:(g('category')||g('cat')||g('group')).toLowerCase(),style:g('style').toLowerCase()||'crew',stock:Math.max(0,parseInt(g('stock'),10)||0),colour:g('colour')||g('color')||'#141210',tag:g('tag')}})
+   return {id:g('id'),name:g('name'),note:g('note'),price:Number(g('price')),group:g('group').toLowerCase(),cat:(g('category')||g('cat')||g('group')).toLowerCase(),style:g('style').toLowerCase()||'crew',stock:Math.max(0,parseInt(g('stock'),10)||0),colour:g('colour')||g('color')||'#141210',tag:g('tag'),sizes:g('sizes')}})
    .filter(p=>p.id&&p.name&&p.price>0);
   if(list.length)P=list;
  }catch(e){console.warn('MSocks: could not read the stock sheet, using config.js products instead.',e)}
@@ -36,8 +36,14 @@ await loadSheet();
 let cart={},how=null,located=null,filter='all';
 try{cart=JSON.parse(localStorage.getItem('msocks-cart')||'{}')}catch(e){cart={}}
 const save=()=>{try{localStorage.setItem('msocks-cart',JSON.stringify(cart))}catch(e){}};
+function parseSizes(v){if(Array.isArray(v))return v;if(!v)return [];return String(v).split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*:\s*(\d+)$/);return m?{label:m[1].trim(),stock:+m[2]}:{label:x,stock:null}})}
+P.forEach(p=>{p.sizes=parseSizes(p.sizes);if(p.sizes.length&&p.sizes.every(z=>z.stock!=null))p.stock=p.sizes.reduce((a,z)=>a+z.stock,0)});
+const SEP='::',keyId=k=>k.split(SEP)[0],keySize=k=>k.includes(SEP)?k.split(SEP).slice(1).join(SEP):'',mkKey=(id,size)=>size?id+SEP+size:id;
 const byId=id=>P.find(p=>p.id===id);
-for(const id in cart){const p=byId(id);if(!p||p.stock<=0)delete cart[id];else cart[id]=Math.min(cart[id],p.stock)}
+const inCartFor=id=>Object.keys(cart).filter(k=>keyId(k)===id).reduce((a,k)=>a+cart[k],0);
+function capFor(k){const p=byId(keyId(k));if(!p)return 0;const sz=keySize(k),z=p.sizes.find(x=>x.label===sz);
+ if(z&&z.stock!=null)return z.stock;return p.stock-(inCartFor(p.id)-(cart[k]||0))}
+for(const k in cart){const p=byId(keyId(k));if(!p||p.stock<=0||(p.sizes.length&&!p.sizes.some(z=>z.label===keySize(k)))||(!p.sizes.length&&keySize(k)))delete cart[k];else cart[k]=Math.min(cart[k],Math.max(0,capFor(k)));if(!cart[k])delete cart[k]}
 
 /* ---------- sock drawings ---------- */
 const DARK=c=>{const h=String(c).replace('#','');if(h.length<6)return true;const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000<150};
@@ -54,8 +60,8 @@ function sock(p){const col=p.colour,a=DARK(col)?'#FF6B1A':'#141210',st=p.style||
 
 /* ---------- pricing with every deal ---------- */
 function priceOf(c){const lines=[];let full=0;const groups={};
- for(const id in c){const p=byId(id);if(!p||!c[id])continue;lines.push({p,q:c[id]});full+=p.price*c[id];
-  const g=groups[p.group]||(groups[p.group]={n:0,unit:p.price});g.n+=c[id];g.unit=Math.min(g.unit,p.price)}
+ for(const k in c){const p=byId(keyId(k));if(!p||!c[k])continue;lines.push({p,q:c[k],size:keySize(k),key:k});full+=p.price*c[k];
+  const g=groups[p.group]||(groups[p.group]={n:0,unit:p.price});g.n+=c[k];g.unit=Math.min(g.unit,p.price)}
  const applied=[];let dealSave=0;
  for(const d of DEALS){const g=groups[d.group];if(!g)continue;const sets=Math.floor(g.n/d.qty),save=Math.max(0,sets*(d.qty*g.unit-d.price));
   applied.push({d,n:g.n,unit:g.unit,sets,save,rem:g.n%d.qty});dealSave+=save}
@@ -105,15 +111,16 @@ $('chips').innerHTML=CATS.map(([k,l])=>`<button class="chip" type="button" data-
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;$('chips').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===filter));renderGrid()};
 function renderGrid(){
  const list=P.filter(p=>filter==='all'||p.cat===filter||p.group===filter);
- $('grid').innerHTML=list.map(p=>{const q=cart[p.id]||0,out=p.stock<=0,d=dealFor(p.group);
+ $('grid').innerHTML=list.map(p=>{const q=p.sizes.length?inCartFor(p.id):(cart[p.id]||0),out=p.stock<=0,d=dealFor(p.group);
   const st=out?'<span class="stock out">Sold out</span>':p.stock<=5?`<span class="stock low">Only ${p.stock} left</span>`:'<span class="stock in">In stock</span>';
-  const ctl=out?'<button class="add" type="button" disabled>Sold out</button>':q?`<div class="qty"><button type="button" data-dec="${esc(p.id)}" aria-label="One less ${esc(p.name)}">−</button><output aria-label="${q} in your order">${q}</output><button type="button" data-inc="${esc(p.id)}" aria-label="One more ${esc(p.name)}" ${q>=p.stock?'disabled':''}>+</button></div>`:`<button class="add" type="button" data-inc="${esc(p.id)}">Add to order</button>`;
-  return `<article class="card${out?' out':''}">${p.tag&&!out?`<span class="tag">${esc(p.tag)}</span>`:''}<div class="pic" style="background-color:${DARK(p.colour)?'#fff6e8':'#ead9bb'}">${sock(p)}</div><div class="body"><h3>${esc(p.name)}</h3>${d&&!out?`<span class="dealtag">${esc(d.label)} · mix &amp; match</span>`:''}<p class="note">${esc(p.note)}</p><div class="row"><span class="price">${R(p.price)} <small>a pair</small></span>${st}</div>${ctl}</div></article>`}).join('')||'<p class="empty">Nothing here right now.</p>'}
+  const sized=!out&&p.sizes.length?`<label class="szl">Size<select class="sz" id="sz-${esc(p.id)}"><option value="">Choose size</option>${p.sizes.map(z=>{const left=z.stock==null?null:z.stock-(cart[mkKey(p.id,z.label)]||0);return `<option value="${esc(z.label)}" ${left===0?'disabled':''}>${esc(z.label)}${z.stock===0?' (sold out)':left!=null&&left<=3&&left>0?` (${left} left)`:''}</option>`}).join('')}</select></label><button class="add" type="button" data-add="${esc(p.id)}">Add to order</button><p class="szerr" id="sze-${esc(p.id)}" aria-live="polite"></p>${q?`<p class="szin">In your order: ${Object.keys(cart).filter(k=>keyId(k)===p.id).map(k=>`${esc(keySize(k))} ×${cart[k]}`).join(', ')}</p>`:''}`:'';
+  const ctl=sized?sized:out?'<button class="add" type="button" disabled>Sold out</button>':q?`<div class="qty"><button type="button" data-dec="${esc(p.id)}" aria-label="One less ${esc(p.name)}">−</button><output aria-label="${q} in your order">${q}</output><button type="button" data-inc="${esc(p.id)}" aria-label="One more ${esc(p.name)}" ${q>=p.stock?'disabled':''}>+</button></div>`:`<button class="add" type="button" data-inc="${esc(p.id)}">Add to order</button>`;
+  return `<article class="card${out?' out':''}">${p.tag&&!out?`<span class="tag">${esc(p.tag)}</span>`:''}<div class="pic" style="background-color:${DARK(p.colour)?'#fff6e8':'#ead9bb'}">${sock(p)}</div><div class="body"><h3>${esc(p.name)}</h3>${d&&!out?`<span class="dealtag">${esc(d.label)}</span>`:''}<p class="note">${esc(p.note)}</p><div class="row"><span class="price">${R(p.price)} <small>a pair</small></span>${st}</div>${ctl}</div></article>`}).join('')||'<p class="empty">Nothing here right now.</p>'}
 
 /* ---------- packs ---------- */
-const packAvail=pk=>Object.entries(pk.items).every(([id,n])=>{const p=byId(id);return p&&p.stock-(cart[id]||0)>=n});
+const packAvail=pk=>Object.entries(pk.items).every(([id,n])=>{const p=byId(id);return p&&!p.sizes.length&&p.stock-inCartFor(id)>=n});
 function renderPacks(){
- const packs=(C.packs||[]).map((pk,i)=>({pk,i})).filter(({pk})=>Object.keys(pk.items).every(id=>byId(id)));
+ const packs=(C.packs||[]).map((pk,i)=>({pk,i})).filter(({pk})=>Object.keys(pk.items).every(id=>byId(id)&&!byId(id).sizes.length));
  $('packs').hidden=!packs.length;
  $('packList').innerHTML=packs.map(({pk,i})=>{const t=priceOf(pk.items),ok=packAvail(pk);
   return `<article class="pack"><div><h3>${esc(pk.name)}</h3><p>${esc(pk.note)}</p><p>${t.lines.map(l=>`${l.q} ${esc(l.p.name.toLowerCase())}`).join(' + ')}</p></div><div class="pp"><b>${R(t.sub)}</b>${t.dealSave?`<s>${R(t.full)}</s>`:''}</div><button class="btn o" type="button" data-pack="${i}" ${ok?'':'disabled'}>${ok?`Add ${t.pairs} pairs to order`:'Not enough stock'}</button></article>`}).join('')}
@@ -121,7 +128,11 @@ $('packList').onclick=e=>{const b=e.target.closest('[data-pack]');if(!b||b.disab
  for(const [id,n] of Object.entries(pk.items))cart[id]=(cart[id]||0)+n;save();renderAll(true)};
 
 /* ---------- cart ---------- */
-function change(id,d){const p=byId(id);if(!p)return;const n=Math.max(0,Math.min(p.stock,(cart[id]||0)+d));if(n)cart[id]=n;else delete cart[id];save();renderAll(d>0)}
+function change(k,d){if(!byId(keyId(k)))return;const n=Math.max(0,Math.min((cart[k]||0)+Math.max(0,capFor(k)-(cart[k]||0)),(cart[k]||0)+d));if(n)cart[k]=n;else delete cart[k];save();renderAll(d>0)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;const id=a.dataset.add,sel=$('sz-'+id),err=$('sze-'+id);
+ if(!sel.value){err.textContent='Choose a size first.';sel.focus();return}
+ const k=mkKey(id,sel.value);if(capFor(k)-(cart[k]||0)<=0){err.textContent='That size is sold out.';return}
+ err.textContent='';change(k,1)});
 document.addEventListener('click',e=>{const i=e.target.closest('[data-inc]'),d=e.target.closest('[data-dec]');if(i&&!i.disabled)change(i.dataset.inc,1);if(d)change(d.dataset.dec,-1)});
 const openDeal=t=>t.applied.find(a=>a.rem>0);
 function renderBar(bump){const t=price(),c=$('count');c.textContent=t.pairs;
@@ -132,10 +143,10 @@ function renderBar(bump){const t=price(),c=$('count');c.textContent=t.pairs;
 function renderCart(){const t=price();
  if(!t.pairs){$('lines').innerHTML='<p class="empty">Your order is empty. Add some socks first.</p>';$('nudge').innerHTML='';$('totals').innerHTML='';$('checkout').hidden=true;return}
  $('checkout').hidden=false;
- $('lines').innerHTML=t.lines.map(({p,q})=>`<div class="line"><div class="n">${esc(p.name)}<small>${R(p.price)} a pair</small></div><div class="mini"><button type="button" data-dec="${esc(p.id)}" aria-label="One less ${esc(p.name)}">−</button><b>${q}</b><button type="button" data-inc="${esc(p.id)}" aria-label="One more ${esc(p.name)}" ${q>=p.stock?'disabled':''}>+</button></div></div>`).join('');
+ $('lines').innerHTML=t.lines.map(({p,q,size,key})=>`<div class="line"><div class="n">${esc(p.name)}${size?` · Size ${esc(size)}`:''}<small>${R(p.price)} a pair</small></div><div class="mini"><button type="button" data-dec="${esc(key)}" aria-label="One less ${esc(p.name)}">−</button><b>${q}</b><button type="button" data-inc="${esc(key)}" aria-label="One more ${esc(p.name)}" ${q>=capFor(key)?'disabled':''}>+</button></div></div>`).join('');
  let nud='';const od=openDeal(t);
- if(od){const need=od.d.qty-od.rem,extra=od.d.price-od.rem*od.unit,pick=P.find(p=>p.group===od.d.group&&p.stock>(cart[p.id]||0));
-  if(pick&&extra>0)nud=`Add ${need} more ${od.d.group} pair${need>1?'s':''} for only ${R(extra)} more and get ${od.d.qty} for R${od.d.price}.<br><button class="btn" type="button" data-inc="${esc(pick.id)}">+ Add ${esc(pick.name)}</button>`}
+ if(od){const need=od.d.qty-od.rem,extra=od.d.price-od.rem*od.unit,pick=P.find(p=>p.group===od.d.group&&!p.sizes.length&&p.stock>(cart[p.id]||0));
+  if(extra>0)nud=`Add ${need} more ${od.d.group} pair${need>1?'s':''} for only ${R(extra)} more and get ${od.d.qty} for R${od.d.price}.`+(pick?`<br><button class="btn" type="button" data-inc="${esc(pick.id)}">+ Add ${esc(pick.name)}</button>`:'')}
  if(!nud&&how==='delivery'&&t.sub<C.freeDeliveryFrom)nud=`Add ${R(C.freeDeliveryFrom-t.sub)} more and your delivery is free.`;
  $('nudge').innerHTML=nud?`<div class="nudge">${nud}</div>`:'';
  const f=fee(t.sub);
@@ -178,7 +189,7 @@ $('sendBtn').onclick=()=>{const t=price();let ok=true,first=null;const fail=(id,
  if(how&&how!=='delivery'&&!SL[$('slot').value])fail('eHow','No pickup times this week. Message us on WhatsApp.',null);
  if(!ok){if(first)first.focus();return}
  const ref='MS-'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),f=fee(t.sub);
- let m=`*New MSocks order* (${ref})\nName: ${name}\n\n*Socks*\n`+t.lines.map(({p,q})=>`• ${q} × ${p.name} (${R(p.price)})`).join('\n');
+ let m=`*New MSocks order* (${ref})\nName: ${name}\n\n*Socks*\n`+t.lines.map(({p,q,size})=>`• ${q} × ${p.name}${size?`, size ${size}`:''} (${R(p.price)})`).join('\n');
  t.applied.filter(a=>a.save).forEach(a=>m+=`\n${a.d.qty} ${a.d.group} for R${a.d.price} deal ×${a.sets}: −${R(a.save)}`);
  if(how==='delivery'){m+=`\nDelivery: ${f?R(f):'Free'}\n\n*Deliver to*\n${addr}`;if(located)m+=`\nLocation: https://maps.google.com/?q=${located.lat.toFixed(5)},${located.lng.toFixed(5)} (about ${located.d.toFixed(1)} km)`}
  else{const pl=PLACES.find(p=>p.id===how),x=SL[$('slot').value];m+=`\n\n*${pl.name}*\n${pl.address}\n${fmt(x.d)}, ${x.s.from} to ${x.s.to}\nCollect by ${fmt(holdUntil(x))} or the order is cancelled.`}
