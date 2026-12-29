@@ -21,9 +21,7 @@ window.MSOCKS = {
   pickupPlaces: [
     { id: "home", name: "Pickup at our home", address: "1401 Block NN, Seloba Street, Soshanguve",
       slots: [ { days: [1,2,3,4,5,6], from: "08:00", to: "18:00" } ] },
-    { id: "mall", name: "Pickup at Soshanguve Mall", address: "Soshanguve Mall, main entrance",
-      slots: [ { days: [3], from: "16:00", to: "17:30" }, { days: [6], from: "10:00", to: "12:00" } ] }
-  ],
+      ],
   farPickup: "mall", // customers outside the delivery area are switched to this pickup
   holdDays: 7, // orders not collected within this many days of the pickup time are cancelled
 
