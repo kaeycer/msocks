@@ -26,7 +26,7 @@ async function loadSheet(){
   const rows=parseCSV(await res.text());const head=rows.shift().map(h=>h.trim().toLowerCase());
   const col=k=>head.indexOf(k);
   const list=rows.map(r=>{const g=k=>(col(k)>=0?(r[col(k)]||'').trim():'');
-   return {id:g('id'),name:g('name'),note:g('note'),price:Number(g('price')),group:g('group').toLowerCase(),cat:(g('category')||g('cat')||g('group')).toLowerCase(),style:g('style').toLowerCase()||'crew',stock:Math.max(0,parseInt(g('stock'),10)||0),colour:g('colour')||g('color')||'#141210',tag:g('tag'),sizes:g('sizes')}})
+   return {id:g('id'),name:g('name'),note:g('note'),price:Number(g('price')),group:g('group').toLowerCase(),cat:(g('category')||g('cat')||g('group')).toLowerCase(),style:g('style').toLowerCase()||'crew',stock:Math.max(0,parseInt(g('stock'),10)||0),colour:g('colour')||g('color')||'#141210',tag:g('tag'),sizes:g('sizes'),image:g('image_url')}})
    .filter(p=>p.id&&p.name&&p.price>0);
   if(list.length)P=list;
  }catch(e){console.warn('MSocks: could not read the stock sheet, using config.js products instead.',e)}
@@ -47,6 +47,7 @@ for(const k in cart){const p=byId(keyId(k));if(!p||p.stock<=0||(p.sizes.length&&
 
 /* ---------- sock drawings ---------- */
 const DARK=c=>{const h=String(c).replace('#','');if(h.length<6)return true;const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000<150};
+const art=p=>p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:contain">`:sock(p);
 function sock(p){const col=p.colour,a=DARK(col)?'#FF6B1A':'#141210',st=p.style||'crew';
  const top={crew:0,thick:0,work:0,kids:30,ankle:96,noshow:150}[st]??0;
  const leg=`M45 ${top}H135V160L190 196Q218 222 196 252Q176 278 136 266L52 236Q22 224 30 190L45 160Z`;
@@ -84,7 +85,7 @@ const d0=DEALS[0],d1=DEALS[1];
 if(d0){$('stkQty').textContent=d0.qty+' for';$('stkPrice').textContent='R'+d0.price;$('stkSub').textContent=d1?`light · ${d1.qty} thick R${d1.price}`:'light pairs'}
 const tickItems=[...DEALS.map(d=>`${d.qty} ${d.group} pairs for R${d.price}`),`Delivery within ${C.deliveryRadiusKm} km`,...PLACES.map(p=>p.name),'Order on WhatsApp'];
 $('tick').innerHTML=tickItems.map(t=>`<span><i>●</i> ${esc(t)}</span>`).join('').repeat(2);
-$('heroArt').innerHTML=`<div style="display:flex;gap:6%;justify-content:center;transform:rotate(-6deg)">${P.filter(p=>p.stock>0).slice(0,3).map((p,i)=>`<div style="width:30%;transform:translateY(${i===1?-24:0}px)">${sock(p)}</div>`).join('')}</div>`;
+$('heroArt').innerHTML=`<div style="display:flex;gap:6%;justify-content:center;transform:rotate(-6deg)">${P.filter(p=>p.stock>0).slice(0,3).map((p,i)=>`<div style="width:30%;transform:translateY(${i===1?-24:0}px)">${art(p)}</div>`).join('')}</div>`;
 $('waTop').href=wa('Hi MSocks, I would like to order socks.');
 const ws=$('wholesaleSec');if(ws){ws.hidden=!C.wholesale;$('wholesaleBtn').href=wa('Hi MSocks, I would like wholesale prices. I need about ___ pairs of: ___')}
 $('shareBtn').href='https://wa.me/?text='+encodeURIComponent(`Socks from R10 a pair${d0?`, ${d0.qty} for R${d0.price}`:''} at MSocks. Order here: `+location.origin);
@@ -115,7 +116,7 @@ function renderGrid(){
   const st=out?'<span class="stock out">Sold out</span>':p.stock<=5?`<span class="stock low">Only ${p.stock} left</span>`:'<span class="stock in">In stock</span>';
   const sized=!out&&p.sizes.length?`<label class="szl">Size<select class="sz" id="sz-${esc(p.id)}"><option value="">Choose size</option>${p.sizes.map(z=>{const left=z.stock==null?null:z.stock-(cart[mkKey(p.id,z.label)]||0);return `<option value="${esc(z.label)}" ${left===0?'disabled':''}>${esc(z.label)}${z.stock===0?' (sold out)':left!=null&&left<=3&&left>0?` (${left} left)`:''}</option>`}).join('')}</select></label><button class="add" type="button" data-add="${esc(p.id)}">Add to order</button><p class="szerr" id="sze-${esc(p.id)}" aria-live="polite"></p>${q?`<p class="szin">In your order: ${Object.keys(cart).filter(k=>keyId(k)===p.id).map(k=>`${esc(keySize(k))} ×${cart[k]}`).join(', ')}</p>`:''}`:'';
   const ctl=sized?sized:out?'<button class="add" type="button" disabled>Sold out</button>':q?`<div class="qty"><button type="button" data-dec="${esc(p.id)}" aria-label="One less ${esc(p.name)}">−</button><output aria-label="${q} in your order">${q}</output><button type="button" data-inc="${esc(p.id)}" aria-label="One more ${esc(p.name)}" ${q>=p.stock?'disabled':''}>+</button></div>`:`<button class="add" type="button" data-inc="${esc(p.id)}">Add to order</button>`;
-  return `<article class="card${out?' out':''}">${p.tag&&!out?`<span class="tag">${esc(p.tag)}</span>`:''}<div class="pic" style="background-color:${DARK(p.colour)?'#fff6e8':'#ead9bb'}">${sock(p)}</div><div class="body"><h3>${esc(p.name)}</h3>${d&&!out?`<span class="dealtag">${esc(d.label)}</span>`:''}<p class="note">${esc(p.note)}</p><div class="row"><span class="price">${R(p.price)} <small>a pair</small></span>${st}</div>${ctl}</div></article>`}).join('')||'<p class="empty">Nothing here right now.</p>'}
+  return `<article class="card${out?' out':''}">${p.tag&&!out?`<span class="tag">${esc(p.tag)}</span>`:''}<div class="pic" style="background-color:${DARK(p.colour)?'#fff6e8':'#ead9bb'}">${art(p)}</div><div class="body"><h3>${esc(p.name)}</h3>${d&&!out?`<span class="dealtag">${esc(d.label)}</span>`:''}<p class="note">${esc(p.note)}</p><div class="row"><span class="price">${R(p.price)} <small>a pair</small></span>${st}</div>${ctl}</div></article>`}).join('')||'<p class="empty">Nothing here right now.</p>'}
 
 /* ---------- packs ---------- */
 const packAvail=pk=>Object.entries(pk.items).every(([id,n])=>{const p=byId(id);return p&&!p.sizes.length&&p.stock-inCartFor(id)>=n});

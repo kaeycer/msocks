@@ -32,7 +32,7 @@ window.MSOCKS = {
 
   // Stock from a Google Sheet (see README). Paste the "Publish to web" CSV link here.
   // Leave it empty ("") to use the product list below instead.
-  sheetCsvUrl: "",
+  sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRJvmVO3u162s6IFzQvB8TW51ZFg8wdfvFx2lQdNXXJEfuJLkS0KMH_xuZ-AoRXjNsyjLMQbwGwBO7-/pub?gid=1506199937&single=true&output=csv",
 
   payment: "Pay cash when you get your socks.",
 
