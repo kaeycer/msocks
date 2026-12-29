@@ -3,6 +3,7 @@
    After changing it: commit and push, and Vercel updates the site.
    ========================================================= */
 window.MSOCKS = {
+  orderLogUrl: 'https://script.google.com/macros/s/AKfycbyGX5i-hPJPEdfE5w7CKEgF5jDAhg9FWzPfHi_7vhLDebN_MrntXgH9ISv7DFrBRk0A/exec',
   // WhatsApp number that receives orders: country code 27, no 0, no spaces.
   // Example: 072 123 4567  ->  "27721234567"
   whatsapp: "27657767877",
